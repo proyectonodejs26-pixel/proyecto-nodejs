@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { CajaDiaria, CajaDiariaSchema } from '../caja-diaria/entities/caja-diaria.entity';
 import {
   MovimientoCajaDiaria,
   MovimientoCajaDiariaSchema,
@@ -11,6 +12,7 @@ import { MovimientoCajaDiariaService } from './movimiento-caja-diaria.service';
   imports: [
     MongooseModule.forFeature([
       { name: MovimientoCajaDiaria.name, schema: MovimientoCajaDiariaSchema },
+      { name: CajaDiaria.name, schema: CajaDiariaSchema },
     ]),
   ],
   controllers: [MovimientoCajaDiariaController],

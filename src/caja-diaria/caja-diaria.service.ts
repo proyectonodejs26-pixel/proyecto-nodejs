@@ -18,12 +18,25 @@ export class CajaDiariaService {
 
   // Registra una nueva caja diaria
   async create(createCajaDiariaDto: CreateCajaDiariaDto) {
-    return this.cajaDiariaModel.create(createCajaDiariaDto);
+    const cajaAbierta = await this.cajaDiariaModel.findOne({ estado: 'Abierta' });
+    if (cajaAbierta) {
+      throw new BadRequestException('Ya existe una caja diaria abierta');
+    }
+
+    const saldoInicial = Number(createCajaDiariaDto.saldoInicial ?? 0);
+    return this.cajaDiariaModel.create({
+      ...createCajaDiariaDto,
+      saldoInicial,
+      totalIngresos: 0,
+      totalGastos: 0,
+      saldoFinal: saldoInicial,
+      estado: 'Abierta',
+    });
   }
 
   // Devuelve todas las cajas diarias
   async findAll() {
-    return this.cajaDiariaModel.find();
+    return this.cajaDiariaModel.find().sort({ fecha: -1 });
   }
 
   // Busca UNA caja diaria por su _id
@@ -39,11 +52,23 @@ export class CajaDiariaService {
   // Cambia los campos enviados y devuelve la caja diaria actualizada
   async update(id: string, updateCajaDiariaDto: UpdateCajaDiariaDto) {
     this.validarId(id);
-    const cajaDiaria = await this.cajaDiariaModel.findByIdAndUpdate(
-      id,
-      updateCajaDiariaDto,
-      { returnDocument: 'after', runValidators: true },
-    );
+    const actual = await this.cajaDiariaModel.findById(id);
+    if (!actual) {
+      throw new NotFoundException(`No existe una caja diaria con el id ${id}`);
+    }
+
+    const datos = { ...updateCajaDiariaDto } as UpdateCajaDiariaDto & { saldoFinal?: number };
+    if (datos.estado === 'Cerrada') {
+      datos.saldoFinal =
+        Number(actual.saldoInicial) +
+        Number(actual.totalIngresos) -
+        Number(actual.totalGastos);
+    }
+
+    const cajaDiaria = await this.cajaDiariaModel.findByIdAndUpdate(id, datos, {
+      returnDocument: 'after',
+      runValidators: true,
+    });
     if (!cajaDiaria) {
       throw new NotFoundException(`No existe una caja diaria con el id ${id}`);
     }

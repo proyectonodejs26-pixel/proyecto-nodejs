@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
+import { pbkdf2Sync, randomBytes } from 'node:crypto';
 import { Usuario } from './entities/usuario.entity';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
@@ -17,18 +18,24 @@ export class UsuarioService {
 
   // Guarda un usuario nuevo en la colección
   async create(createUsuarioDto: CreateUsuarioDto) {
-    return this.usuarioModel.create(createUsuarioDto);
+    const datos = {
+      ...createUsuarioDto,
+      contrasena: this.hashContrasena(createUsuarioDto.contrasena),
+    };
+    const usuario = await this.usuarioModel.create(datos);
+    return this.sinContrasena(usuario);
   }
 
   // Devuelve todos los usuarios
   async findAll() {
-    return this.usuarioModel.find();
+    const usuarios = await this.usuarioModel.find().select('-contrasena');
+    return usuarios;
   }
 
   // Busca UN usuario por su _id
   async findOne(id: string) {
     this.validarId(id);
-    const usuario = await this.usuarioModel.findById(id);
+    const usuario = await this.usuarioModel.findById(id).select('-contrasena');
     if (!usuario) {
       throw new NotFoundException(`No existe un usuario con el id ${id}`);
     }
@@ -38,11 +45,16 @@ export class UsuarioService {
   // Cambia los campos enviados y devuelve el usuario actualizado
   async update(id: string, updateUsuarioDto: UpdateUsuarioDto) {
     this.validarId(id);
-    const usuario = await this.usuarioModel.findByIdAndUpdate(
-      id,
-      updateUsuarioDto,
-      { returnDocument: 'after', runValidators: true },
-    );
+    const datos = { ...updateUsuarioDto };
+    if (datos.contrasena) {
+      datos.contrasena = this.hashContrasena(datos.contrasena);
+    }
+    const usuario = await this.usuarioModel
+      .findByIdAndUpdate(id, datos, {
+        returnDocument: 'after',
+        runValidators: true,
+      })
+      .select('-contrasena');
     if (!usuario) {
       throw new NotFoundException(`No existe un usuario con el id ${id}`);
     }
@@ -52,7 +64,9 @@ export class UsuarioService {
   // Elimina el usuario y confirma cuál fue
   async remove(id: string) {
     this.validarId(id);
-    const usuario = await this.usuarioModel.findByIdAndDelete(id);
+    const usuario = await this.usuarioModel
+      .findByIdAndDelete(id)
+      .select('-contrasena');
     if (!usuario) {
       throw new NotFoundException(`No existe un usuario con el id ${id}`);
     }
@@ -64,5 +78,26 @@ export class UsuarioService {
     if (!isValidObjectId(id)) {
       throw new BadRequestException(`"${id}" no es un id válido`);
     }
+  }
+
+  private hashContrasena(contrasena: string) {
+    const iteraciones = 100_000;
+    const salt = randomBytes(16).toString('hex');
+    const hash = pbkdf2Sync(
+      contrasena,
+      salt,
+      iteraciones,
+      64,
+      'sha512',
+    ).toString('hex');
+    return `pbkdf2$${iteraciones}$${salt}$${hash}`;
+  }
+
+  private sinContrasena(
+    usuario: Usuario & { toObject?: () => Record<string, any> },
+  ) {
+    const datos = usuario.toObject ? usuario.toObject() : { ...usuario };
+    delete datos.contrasena;
+    return datos;
   }
 }

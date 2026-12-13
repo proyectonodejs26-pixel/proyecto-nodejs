@@ -1,4 +1,3 @@
-
 // Permite crear e iniciar la aplicación NestJS
 import { NestFactory } from '@nestjs/core';
 
@@ -12,6 +11,12 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   // Crea la aplicación utilizando el módulo principal
   const app = await NestFactory.create(AppModule);
+
+  app.enableCors({
+    origin: ['http://localhost:5173', 'http://localhost:5174'],
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    allowedHeaders: 'Content-Type, Authorization',
+  });
 
   // Configura las validaciones globales para los datos recibidos
   app.useGlobalPipes(
