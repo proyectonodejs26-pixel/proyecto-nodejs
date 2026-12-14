@@ -22,7 +22,11 @@ export default function UsuariosPage() {
     }
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => {
+    // This callback updates state only after its API request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargar();
+  }, [cargar]);
 
   function abrirEdicion(item) {
     setEditando(item._id);

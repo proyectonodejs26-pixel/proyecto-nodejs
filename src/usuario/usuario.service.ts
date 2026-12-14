@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -22,8 +23,20 @@ export class UsuarioService {
       ...createUsuarioDto,
       contrasena: this.hashContrasena(createUsuarioDto.contrasena),
     };
-    const usuario = await this.usuarioModel.create(datos);
-    return this.sinContrasena(usuario);
+    try {
+      const usuario = await this.usuarioModel.create(datos);
+      return this.sinContrasena(usuario);
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 11000
+      ) {
+        throw new ConflictException('El nombre de usuario ya está registrado');
+      }
+      throw error;
+    }
   }
 
   // Devuelve todos los usuarios

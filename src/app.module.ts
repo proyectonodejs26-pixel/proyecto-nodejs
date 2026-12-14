@@ -8,10 +8,13 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { CajaDiariaModule } from './caja-diaria/caja-diaria.module';
+import { CajaGeneralModule } from './caja-general/caja-general.module';
 import { CuentaMesaModule } from './cuenta-mesa/cuenta-mesa.module';
 import { DetalleConsumoModule } from './detalle-consumo/detalle-consumo.module';
 import { MesaModule } from './mesa/mesa.module';
 import { MovimientoCajaDiariaModule } from './movimiento-caja-diaria/movimiento-caja-diaria.module';
+import { MovimientoCajaGeneralModule } from './movimiento-caja-general/movimiento-caja-general.module';
+import { ProductoModule } from './producto/producto.module';
 import { UsuarioModule } from './usuario/usuario.module';
 
 @Module({
@@ -27,10 +30,13 @@ import { UsuarioModule } from './usuario/usuario.module';
     AuthModule,
     UsuarioModule,
     CajaDiariaModule,
+    CajaGeneralModule,
     MovimientoCajaDiariaModule,
+    MovimientoCajaGeneralModule,
     MesaModule,
     CuentaMesaModule,
     DetalleConsumoModule,
+    ProductoModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001',
 });
 
 api.interceptors.request.use((config) => {
@@ -24,7 +24,11 @@ api.interceptors.response.use(
 export function mensajeError(error) {
   const mensaje = error?.response?.data?.message;
   if (Array.isArray(mensaje)) return mensaje.join('. ');
-  return mensaje || 'No se pudo conectar con el servidor.';
+  if (mensaje) return mensaje;
+  if (!error?.response) {
+    return 'No se pudo conectar con el servidor. Verifica que el backend esté ejecutándose.';
+  }
+  return `El servidor respondió con el error HTTP ${error.response.status}.`;
 }
 
 export default api;

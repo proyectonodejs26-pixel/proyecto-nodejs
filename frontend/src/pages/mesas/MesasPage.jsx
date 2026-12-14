@@ -51,6 +51,8 @@ export default function MesasPage() {
   }, []);
 
   useEffect(() => {
+    // This callback updates state only after its API requests settle.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     cargar();
   }, [cargar]);
 

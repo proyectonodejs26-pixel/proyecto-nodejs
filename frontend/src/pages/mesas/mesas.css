@@ -167,7 +167,7 @@
 }
 
 .boton--primario:hover:not(:disabled) {
-  background: var(--fieltro-oscuro);
+  background: var(--fieltro-oscuro, #134032);
 }
 
 .boton--claro {

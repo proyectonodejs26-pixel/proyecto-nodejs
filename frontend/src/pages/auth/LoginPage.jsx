@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { mensajeError } from '../../api/api';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function LoginPage() {
   const { usuario, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ usuario: '', contrasena: '' });
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -36,6 +37,7 @@ export default function LoginPage() {
         </div>
         <form onSubmit={enviar}>
           <h2>Iniciar sesión</h2>
+          {location.state?.mensaje && <p className="mensaje mensaje--exito" role="status">{location.state.mensaje}</p>}
           {error && <p className="mensaje mensaje--error" role="alert">{error}</p>}
           <label>
             Usuario
@@ -59,6 +61,7 @@ export default function LoginPage() {
           <button className="boton boton--primario login-button" disabled={cargando}>
             {cargando ? 'Ingresando...' : 'Ingresar'}
           </button>
+          <p className="auth-link">¿No tienes una cuenta? <Link to="/registro">Registrarse</Link></p>
         </form>
       </section>
     </main>

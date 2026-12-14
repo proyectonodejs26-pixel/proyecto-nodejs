@@ -61,6 +61,8 @@ export default function CuentaPage() {
   }, []);
 
   useEffect(() => {
+    // These callbacks update state only after their API requests settle.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     cargarCuenta();
     cargarProductos();
   }, [cargarCuenta, cargarProductos]);

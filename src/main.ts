@@ -31,7 +31,7 @@ async function bootstrap() {
 
   // Inicia el servidor en el puerto definido en .env
   // Si no existe esa variable, utiliza el puerto 3000
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3001);
 }
 
 // Ejecuta la función de inicio de la aplicación

@@ -26,7 +26,11 @@ export default function CajaDiariaPage() {
     }
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => {
+    // This callback updates state only after its API requests settle.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargar();
+  }, [cargar]);
 
   const cajaAbierta = cajas.find((caja) => caja.estado === 'Abierta');
   const movimientosCaja = cajaAbierta
