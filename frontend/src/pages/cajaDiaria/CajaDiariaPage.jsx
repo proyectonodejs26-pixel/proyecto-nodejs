@@ -81,7 +81,7 @@ export default function CajaDiariaPage() {
         <section className="panel open-cash">
           <div><h2>Abrir caja diaria</h2><p>No hay una caja abierta para el turno actual.</p></div>
           <form onSubmit={abrirCaja}>
-            <label>Saldo inicial<input type="number" min="0" step="100" value={saldoInicial} onChange={(e) => setSaldoInicial(e.target.value)} required /></label>
+            <label>Saldo inicial<input type="number" min="0" step="1" value={saldoInicial} onChange={(e) => setSaldoInicial(e.target.value)} required /></label>
             <button className="boton boton--primario">Abrir caja</button>
           </form>
         </section>
@@ -101,7 +101,7 @@ export default function CajaDiariaPage() {
                 <select value={formMovimiento.tipo} onChange={(e) => setFormMovimiento({ ...formMovimiento, tipo: e.target.value })}><option>Ingreso</option><option>Gasto</option></select>
               </label>
               <label>Concepto<input value={formMovimiento.concepto} onChange={(e) => setFormMovimiento({ ...formMovimiento, concepto: e.target.value })} required /></label>
-              <label>Valor<input type="number" min="1" step="100" value={formMovimiento.valor} onChange={(e) => setFormMovimiento({ ...formMovimiento, valor: e.target.value })} required /></label>
+              <label>Valor<input type="number" min="1" step="1" value={formMovimiento.valor} onChange={(e) => setFormMovimiento({ ...formMovimiento, valor: e.target.value })} required /></label>
               <button className="boton boton--primario">Registrar</button>
             </form>
 
