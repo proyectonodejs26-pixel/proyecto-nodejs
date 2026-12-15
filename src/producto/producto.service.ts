@@ -15,7 +15,7 @@ import { UpdateProductoDto } from './dto/update-producto.dto.js';
 @Injectable()
 export class ProductoService {
   constructor(
-    @InjectModel(Producto.name)
+    @InjectModel('Productos')
     private readonly productoModel: Model<Producto>,
   ) {}
 

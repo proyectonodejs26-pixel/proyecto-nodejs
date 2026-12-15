@@ -47,9 +47,9 @@ export default function RegisterPage() {
     <main className="login-page">
       <section className="login-card">
         <div className="login-brand">
-          <span className="login-mark">LA</span>
+          <img className="login-logo" src="/logo.svg" alt="BILLPOS" />
           <p>Sistema de Gestión</p>
-          <h1>Los Andes</h1>
+          <h1>BILLPOS</h1>
         </div>
         <form onSubmit={enviar}>
           <h2>Crear cuenta</h2>

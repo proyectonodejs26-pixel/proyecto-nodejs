@@ -5,7 +5,7 @@ import {Controller, Get, Post, Body, Param, Patch,
 import { CuentaMesaService } from './cuenta-mesa.service';
 import { CreateCuentaMesaDto } from './dto/create-cuenta-mesa.dto';
 
-@Controller('cuentas-mesa')
+@Controller('cuenta-mesa')
 export class CuentaMesaController {
     constructor(
         private readonly cuentaMesaService: CuentaMesaService,

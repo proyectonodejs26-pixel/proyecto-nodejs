@@ -13,7 +13,7 @@ import { CajaGeneralService } from './caja-general.service.js';
 import { CreateCajaGeneralDto } from './dto/create-caja-general.dto.js';
 import { UpdateCajaGeneralDto } from './dto/update-caja-general.dto.js';
 
-@Controller('cajas-generales')
+@Controller('caja-general')
 export class CajaGeneralController {
   constructor(
     private readonly cajaGeneralService: CajaGeneralService,

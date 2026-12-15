@@ -10,7 +10,7 @@ import { Producto, ProductoSchema } from './entities/producto.entity.js';
   imports: [
     MongooseModule.forFeature([
       {
-        name: Producto.name,
+        name: 'Productos',
         schema: ProductoSchema,
       },
     ]),

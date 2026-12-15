@@ -2,12 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   abrirCuenta,
-  createMesa,
-  deleteMesa,
   getCuentas,
   getMesas,
   mensajeError,
-  updateMesa,
 } from "../../api/mesasApi";
 import {
   formatearCronometro,
@@ -24,8 +21,6 @@ export default function MesasPage() {
   const [cuentasAbiertas, setCuentasAbiertas] = useState({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [nombreNueva, setNombreNueva] = useState("");
-  const [editando, setEditando] = useState(null); // { id, nombre }
 
   const hayOcupadas = Object.keys(cuentasAbiertas).length > 0;
   const ahora = useAhora(hayOcupadas);
@@ -56,42 +51,6 @@ export default function MesasPage() {
     cargar();
   }, [cargar]);
 
-  async function crear(evento) {
-    evento.preventDefault();
-    const nombre = nombreNueva.trim();
-    if (!nombre) return;
-    try {
-      await createMesa({ nombre });
-      setNombreNueva("");
-      await cargar();
-    } catch (e) {
-      setError(mensajeError(e));
-    }
-  }
-
-  async function guardarNombre(evento) {
-    evento.preventDefault();
-    const nombre = editando.nombre.trim();
-    if (!nombre) return;
-    try {
-      await updateMesa(editando.id, { nombre });
-      setEditando(null);
-      await cargar();
-    } catch (e) {
-      setError(mensajeError(e));
-    }
-  }
-
-  async function eliminar(mesa) {
-    if (!window.confirm(`¿Eliminar "${mesa.nombre}"?`)) return;
-    try {
-      await deleteMesa(mesa._id);
-      await cargar();
-    } catch (e) {
-      setError(mensajeError(e));
-    }
-  }
-
   async function abrir(mesa) {
     try {
       const cuenta = await abrirCuenta(mesa._id);
@@ -102,10 +61,14 @@ export default function MesasPage() {
     }
   }
 
-  const ordenadas = [...mesas].sort((a, b) =>
-    a.nombre.localeCompare(b.nombre, "es", { numeric: true }),
-  );
-  const ocupadas = ordenadas.filter((mesa) => cuentasAbiertas[mesa._id]).length;
+  const mesasEstaticas = Array.from({ length: 5 }, (_, index) => {
+    const nombre = `Mesa ${index + 1}`;
+    return {
+      nombre,
+      mesa: mesas.find((item) => item.nombre?.trim().toLowerCase() === nombre.toLowerCase()),
+    };
+  });
+  const ocupadas = mesasEstaticas.filter(({ mesa }) => mesa && cuentasAbiertas[mesa._id]).length;
 
   return (
     <main className="mesas-page">
@@ -113,22 +76,9 @@ export default function MesasPage() {
         <div>
           <h1>Mesas</h1>
           <p className="mesas-resumen">
-            {ocupadas} ocupadas de {ordenadas.length}
+            {ocupadas} ocupadas de 5
           </p>
         </div>
-
-        <form className="mesa-form" onSubmit={crear}>
-          <label htmlFor="nueva-mesa">Nueva mesa</label>
-          <input
-            id="nueva-mesa"
-            value={nombreNueva}
-            onChange={(e) => setNombreNueva(e.target.value)}
-            placeholder="Ej: Mesa 1"
-          />
-          <button className="boton boton--primario" type="submit">
-            Crear mesa
-          </button>
-        </form>
       </header>
 
       {error && (
@@ -139,44 +89,17 @@ export default function MesasPage() {
 
       {cargando && <p className="mensaje">Cargando mesas...</p>}
 
-      {!cargando && ordenadas.length === 0 && !error && (
-        <p className="mensaje">Todavía no hay mesas. Crea la primera con el formulario de arriba.</p>
-      )}
-
       <section className="mesas-grid">
-        {ordenadas.map((mesa) => {
-          const cuenta = cuentasAbiertas[mesa._id];
+        {mesasEstaticas.map(({ nombre, mesa }) => {
+          const cuenta = mesa ? cuentasAbiertas[mesa._id] : null;
           const ocupada = Boolean(cuenta);
           const minutos = ocupada ? minutosTranscurridos(cuenta.horaInicio, ahora) : 0;
 
           return (
-            <article key={mesa._id} className={`mesa ${ocupada ? "mesa--ocupada" : "mesa--libre"}`}>
+            <article key={nombre} className={`mesa ${ocupada ? "mesa--ocupada" : "mesa--libre"}`}>
               <div className="mesa-tapete">
-                {editando?.id === mesa._id ? (
-                  <form className="mesa-editar" onSubmit={guardarNombre}>
-                    <input
-                      autoFocus
-                      aria-label="Nombre de la mesa"
-                      value={editando.nombre}
-                      onChange={(e) => setEditando({ ...editando, nombre: e.target.value })}
-                    />
-                    <button className="boton boton--claro" type="submit">
-                      Guardar
-                    </button>
-                    <button
-                      className="boton boton--claro"
-                      type="button"
-                      onClick={() => setEditando(null)}
-                    >
-                      Cancelar
-                    </button>
-                  </form>
-                ) : (
-                  <>
-                    <h2>{mesa.nombre}</h2>
-                    <span className="mesa-estado">{ocupada ? "Ocupada" : "Disponible"}</span>
-                  </>
-                )}
+                <h2>{nombre}</h2>
+                <span className="mesa-estado">{ocupada ? "Ocupada" : "Disponible"}</span>
               </div>
 
               <div className="mesa-cuerpo">
@@ -198,28 +121,15 @@ export default function MesasPage() {
                 ) : (
                   <>
                     <p className="mesa-detalle">Lista para jugar.</p>
-                    <button className="boton boton--primario" onClick={() => abrir(mesa)}>
+                    <button
+                      className="boton boton--primario"
+                      disabled={!mesa}
+                      onClick={() => abrir(mesa)}
+                    >
                       Abrir cuenta
                     </button>
                   </>
                 )}
-
-                <div className="mesa-acciones">
-                  <button
-                    className="boton boton--texto"
-                    onClick={() => setEditando({ id: mesa._id, nombre: mesa.nombre })}
-                  >
-                    Editar nombre
-                  </button>
-                  <button
-                    className="boton boton--texto boton--peligro"
-                    disabled={ocupada}
-                    title={ocupada ? "Cierra la cuenta antes de eliminar la mesa" : ""}
-                    onClick={() => eliminar(mesa)}
-                  >
-                    Eliminar
-                  </button>
-                </div>
               </div>
             </article>
           );

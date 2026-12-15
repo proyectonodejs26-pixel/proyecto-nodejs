@@ -1,4 +1,5 @@
-// Permite crear e iniciar la aplicación NestJS
+import { setServers } from 'node:dns';
+
 import { NestFactory } from '@nestjs/core';
 
 // Importa ValidationPipe para validar los datos que recibe la API
@@ -6,6 +7,8 @@ import { ValidationPipe } from '@nestjs/common';
 
 // Importa el módulo principal de la aplicación
 import { AppModule } from './app.module';
+
+setServers(['8.8.8.8', '1.1.1.1']);
 
 // Función encargada de iniciar y configurar el servidor
 async function bootstrap() {

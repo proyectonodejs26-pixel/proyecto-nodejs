@@ -10,11 +10,11 @@ export const createMesa = (datos) => api.post('/mesas', datos).then((r) => r.dat
 export const updateMesa = (id, datos) => api.put(`/mesas/${id}`, datos).then((r) => r.data);
 export const deleteMesa = (id) => api.delete(`/mesas/${id}`).then((r) => r.data);
 
-// ---------- Cuentas (/cuentas-mesa) ----------
-export const getCuentas = () => api.get('/cuentas-mesa').then((r) => r.data);
-export const getCuenta = (id) => api.get(`/cuentas-mesa/${id}`).then((r) => r.data);
-export const abrirCuenta = (idMesa) => api.post('/cuentas-mesa', { idMesa }).then((r) => r.data);
-export const cerrarCuenta = (id) => api.patch(`/cuentas-mesa/${id}/cerrar`).then((r) => r.data);
+// ---------- Cuentas (/cuenta-mesa) ----------
+export const getCuentas = () => api.get('/cuenta-mesa').then((r) => r.data);
+export const getCuenta = (id) => api.get(`/cuenta-mesa/${id}`).then((r) => r.data);
+export const abrirCuenta = (idMesa) => api.post('/cuenta-mesa', { idMesa }).then((r) => r.data);
+export const cerrarCuenta = (id) => api.patch(`/cuenta-mesa/${id}/cerrar`).then((r) => r.data);
 
 // ---------- Consumos (/detalle-consumo) ----------
 export const getConsumosDeCuenta = (idCuenta) =>

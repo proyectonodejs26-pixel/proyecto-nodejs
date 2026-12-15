@@ -1,5 +1,6 @@
 
 import {
+    OnModuleInit,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
@@ -12,12 +13,22 @@ import { CreateMesaDto } from './dto/create-mesa.dto';
 import { UpdateMesaDto } from './dto/update-mesa.dto';
 
 @Injectable()
-export class MesaService {
+export class MesaService implements OnModuleInit {
 
     constructor(
         @InjectModel(Mesa.name)
         private mesaModel: Model<Mesa>,
     ) {}
+
+    async onModuleInit() {
+        for (let numero = 1; numero <= 5; numero++) {
+            await this.mesaModel.updateOne(
+                { nombre: `Mesa ${numero}` },
+                { $setOnInsert: { nombre: `Mesa ${numero}`, estado: 'Disponible' } },
+                { upsert: true },
+            );
+        }
+    }
 
   // Registrar una mesa
     async create(createMesaDto: CreateMesaDto) {

@@ -392,3 +392,48 @@
     grid-row: auto;
   }
 }
+
+.mesas-page {
+  min-height: calc(100vh - 58px);
+  padding: 26px 30px 38px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.mesas-page h1 { color: var(--ink); }
+.mesas-resumen { font-size: 13px; }
+.mesa-form { padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.mesa-form label { color: var(--muted); font-size: 12px; }
+.mesa-form input { min-width: 145px; }
+.mesas-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.mesa { border-color: var(--line); border-radius: 11px; box-shadow: 0 3px 12px rgba(20,54,39,.035); }
+.mesa-tapete { min-height: 65px; flex-direction: row; align-items: center; gap: 8px; padding: 13px 15px; border: 0; color: var(--ink); }
+.mesa--libre .mesa-tapete { background: #f5f8f5; }
+.mesa--ocupada .mesa-tapete { background: #eaf5e5; }
+.mesa-tapete h2 { font-size: 15px; }
+.mesa-estado { padding: 4px 8px; border-radius: 999px; background: #e6f4e3; color: #276344; font-size: 10px; font-weight: 700; opacity: 1; }
+.mesa--ocupada .mesa-estado { background: #d7edcf; }
+.mesa-cuerpo { gap: 9px; padding: 14px; }
+.mesa-cronometro { color: var(--ink); font-size: 25px; }
+.mesa-detalle { font-size: 12px; }
+.mesas-page .boton { min-height: 34px; padding: 7px 10px; border-radius: 7px; font-size: 11px; }
+.mesas-page .boton--primario { background: var(--green-2); color: #fff; }
+.mesas-page .boton--primario:hover:not(:disabled) { background: #104c36; }
+.mesas-page .boton--texto { background: transparent; color: var(--green-2); }
+.mesas-page .boton--peligro { color: var(--danger); }
+.mesas-page .panel { padding: 18px; border-color: var(--line); border-radius: 11px; }
+.mesas-page .enlace-volver { color: var(--green-2); }
+.mesas-page .cuenta-layout { gap: 14px; }
+.mesas-page .datos div { border-color: var(--line); }
+
+@media (max-width: 700px) {
+  .mesas-page { min-height: calc(100vh - 58px); padding: 20px 15px 30px; }
+  .mesas-cabecera { align-items: flex-start; }
+  .mesa-form { width: 100%; }
+  .mesas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .mesas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
